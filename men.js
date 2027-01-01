@@ -1,0 +1,67 @@
+'use strict';
+/* Soldiers. Bodies are sculpted from blended distance shapes, turned into meshes once at load,
+   then posed every frame with two-bone arms and legs so hands stay on the weapon and feet on the ground. */
+/* ---------- uniforms, webbing and bodies. Side 0 German, side 1 Soviet. ---------- */
+const SKIN=[.44,.27,.19],LEA=[.045,.03,.02],BRN=[.13,.075,.04],CAN=[.2,.175,.11],STL=[.05,.05,.052],
+ TUN=[[.105,.125,.092],[.27,.225,.125]],TRS=[[.1,.108,.098],[.24,.2,.115]],HEL=[[.07,.082,.066],[.075,.092,.045]];
+const pick2=(d,k,c)=>{if(k<d){CO=c;return k}return d};
+const torsoF=s=>(x,y,z)=>{const ax=abs(x);let t=ell(x,y,z,0,.32,.0,.172,.2,.122);t=smin(t,ell(x,y,z,0,.13,-.004,.148,.17,.108),.09);t=smin(t,ell(ax,y,z,.05,-.02,.005,.12,.13,.122),.07);t=smin(t,cap(ax,y,z,.02,.445,.008,.168,.425,.004,.062,.06),.07);t=smin(t,cap(x,y,z,0,.42,.012,0,.5,0,.07,.058),.05);
+ // tunic skirt flares below the belt, with soft folds
+ const a=atan2(z,x),sk=max(hypot(x/1.14,z)-(.136+max(0,.05-y)*.28+.007*sin(a*9+y*14)*smooth(.05,-.12,y)),abs(y+.055)-.115);t=smin(t,sk,.03);t+=.0024*sin(y*58+x*16+sin(x*30)*1.2)*smooth(.42,.1,y);CO=TUN[s];
+ if(y<-.165)CO=TRS[s];const body=t;const col=max(abs(hypot(x,z+.004)-.068)-.012,abs(y-.498)-.03);t=pick2(t,col,s?TUN[1]:[.06,.075,.055]);
+ t=pick2(t,max(body-.011,abs(y-.065)-.023),s?BRN:LEA);t=pick2(t,rbx(x,y,z,0,.065,-.125,.026,.024,.012,.004),[.3,.29,.26]);
+ if(!s){t=pick2(t,max(body-.009,abs(ax-.085-(y-.3)*.06)-.015,-y+.07),LEA);for(let i=0;i<3;i++)t=pick2(t,rbx(ax,y,z,.07+i*.036,.05,-.118+i*.018,.016,.036,.022,.006),LEA);
+  t=pick2(t,max(cap(x,y,z,-.14,.12,.15,.1,.05,.16,.052,.052),0-1),[.085,.1,.075]);t=pick2(t,rbx(x,y,z,.15,-.03,.1,.06,.075,.035,.02),CAN);t=pick2(t,ell(x,y,z,.19,-.02,.06,.04,.07,.055),BRN);t=pick2(t,rbx(x,y,z,-.17,-.04,.06,.025,.1,.05,.012),LEA)}
+ else{const u=(x+y*.95-.28)*.72,r=hypot((x-y*.9+.3)*.62,z*1.18);t=pick2(t,hypot(r-.205,u)-.043+.004*sin(atan2(z,x-y+.3)*16),[.22,.185,.12]);for(const q of[.085,.14])t=pick2(t,rbx(ax,y,z,q,.055,-.122+(q-.085)*.35,.024,.034,.02,.006),BRN);t=pick2(t,smin(ell(x,y,z,0,.27,.165,.115,.14,.075),ell(x,y,z,0,.15,.16,.11,.08,.08),.05),[.19,.165,.1]);t=pick2(t,rbx(x,y,z,-.17,-.04,.05,.03,.07,.06,.02),CAN);t=pick2(t,ell(x,y,z,.18,-.03,.07,.035,.065,.05),[.1,.11,.06])}
+ return t};
+const headF=(s,hat)=>(x,y,z)=>{const ax=abs(x);let t=ell(x,y,z,0,.172,.012,.073,.098,.094);t=smin(t,ell(x,y,z,0,.11,-.03,.052,.052,.054),.045);t=smin(t,cap(x,y,z,0,-.03,.018,0,.1,.014,.056,.052),.03);t=smin(t,cap(x,y,z,0,.163,-.084,0,.13,-.1,.008,.014),.014);t=smin(t,cap(ax,y,z,.012,.172,-.08,.045,.17,-.066,.011,.01),.014);t=smin(t,ell(ax,y,z,.045,.13,-.056,.018,.018,.02),.03);t=smax(t,-ell(ax,y,z,.029,.155,-.092,.016,.01,.014),.012);t=smin(t,cap(ax,y,z,0,.1,-.082,.018,.1,-.076,.007,.005),.008);t=min(t,ell(ax,y,z,.075,.142,.012,.009,.028,.019));
+ CO=SKIN;const ey=hypot(ax-.029,(y-.153)*1.7,z+.082);if(ey<.012)CO=ey<.006?[.03,.025,.022]:[.27,.22,.19];else if(y<.13&&z<-.02)CO=[.34,.215,.155];if(abs(y-.1)<.005&&ax<.022&&z<-.06)CO=[.3,.13,.1];if(y>.15&&z>.02)CO=[.1,.07,.045];
+ if(hat){let c=max(ell(x,y,z,0,.235,.012,.118,.05,.13),.0-1);c=smin(c,max(hypot(x,z-.008)-.088,abs(y-.205)-.024),.012);t=pick2(t,c,[.08,.095,.075]);t=pick2(t,max(hypot(x,z-.008)-.0905,abs(y-.2)-.017),[.03,.035,.03]);t=pick2(t,max(ell(x,y,z,0,.19-(z+.08)*-.35,-.09,.08,.012,.062),z+.07),[.012,.012,.012]);t=pick2(t,ell(x,y,z,0,.222,-.108,.012,.012,.006),[.45,.43,.38]);t=pick2(t,abs(hypot(ax*1.0,y-.15)-.098)<.008&&abs(z-.01)<.008&&y>.15?-.001:.02,STL);return t}
+ const fr=smooth(.0,-.1,z),bk=smooth(-.02,.09,z),rim=s?lerp(.168,.15,bk)+fr*.006:lerp(lerp(.136,.176,fr),.122,bk),fl=s?.03:.17-.04*bk,k=1+fl*smooth(rim+.05,rim-.004,y),hz=s?z-.006:z-.008;let hm=ell(x/k,y,hz/k,0,.178,0,s?.112:.106,s?.112:.114,s?.128:.128);hm=smax(hm,rim-y,.008);t=pick2(t,hm,HEL[s]);const st=max(headS(x,y,z)-.004,abs(z+.012+(y-.1)*.1)-.008,y-.17,.05-y);return pick2(t,st,LEA)};
+const headS=(x,y,z)=>min(ell(x,y,z,0,.172,.012,.076,.1,.096),ell(x,y,z,0,.11,-.03,.055,.055,.057));
+const uarmF=s=>(x,y,z)=>{CO=TUN[s];return cap(x,y,z,0,.01,0,0,-.28,0,.057,.047)+.0018*sin(y*75+x*40+z*25)};
+const farmF=s=>(x,y,z)=>{let t=cap(x,y,z,0,0,0,0,-.235,0,.05,.041)+.0016*sin(y*85+z*30)*smooth(-.24,-.05,y);CO=TUN[s];t=pick2(t,cap(x,y,z,0,-.22,0,0,-.235,0,.044,.044),s?TUN[1]:[.09,.108,.08]);let h=smin(cap(x,y,z,0,-.25,0,0,-.285,-.006,.027,.03),rbx(x,y,z,0,-.305,-.008,.036,.034,.017,.014),.02);for(let i=0;i<4;i++)h=smin(h,cap(x,y,z,-.027+i*.018,-.33,-.014,-.025+i*.017,-.338,-.046,.0095,.0085),.006);h=smin(h,cap(x,y,z,-.034,-.29,-.01,-.03,-.315,-.045,.011,.009),.01);return pick2(t,h,SKIN)};
+const thighF=s=>(x,y,z)=>{CO=TRS[s];let t=smin(cap(x,y,z,0,.02,.004,0,-.43,0,.08,.064),ell(x,y,z,0,-.17,-.008,s?.09:.082,.2,.09),.05);return t+.0022*sin(y*48+x*24+sin(z*40))};
+const shinF=s=>(x,y,z)=>{let t=cap(x,y,z,0,0,0,0,-.12,.006,.066,.068)+.003*sin(y*70+x*20);CO=TRS[s];let b=smin(cap(x,y,z,0,-.14,.008,0,-.38,.004,.066,.049),ell(x,y,z,0,-.2,.022,.06,.11,.055),.04);b=smin(b,cap(x,y,z,0,-.43,.02,0,-.445,-.13,.044,.037),.05);b=smax(b,-(y+.475),.006);b+=.002*sin(y*60+z*20)*smooth(-.42,-.3,y);t=pick2(t,b,BOOT);return pick2(t,smax(b-.007,abs(y+.468)-.012,.004),[.02,.016,.013])};
+
+const menM=pbr({vertexColors:true,roughness:.93},{key:'men',c:`{float a=texture2D(uNoise,vOP.xy*2.1+vOP.z*1.3).g,b=texture2D(uNoise,vOP.yz*6.+vOP.x*3.).r;diffuseColor.rgb*=.62+.5*a+.3*b;float d=smoothstep(.55,0.,vWP.y-floor(vWP.y/400.)*0.-cameraPosition.y+1.2)*0.;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.16,.11),(.1+.3*smoothstep(.45,.75,a))*step(.06,vColor.g)+d);}`,
+ n:`{vec3 q=vOP*vec3(5.,2.6,5.);float e=.05;float h=texture2D(uNoise,q.xy+q.z).r,hx=texture2D(uNoise,q.xy+q.z+vec2(e,0.)).r,hy=texture2D(uNoise,q.xy+q.z+vec2(0.,e)).r;vec3 wn=normalize(vWN)+vec3(h-hx,h-hy,(h-hx)*.6)*.5;normal=normalize((viewMatrix*vec4(wn,0.)).xyz);}`});
+const gunM=pbr({vertexColors:true,roughness:.5,metalness:.25},{key:'gunm',c:'{float a=texture2D(uNoise,vec2(vOP.y*9.,vOP.z*1.6)).r;diffuseColor.rgb*=.6+.8*a;}'});
+
+/* ---------- small arms. Origin at the pistol grip, muzzle toward -Z. ---------- */
+const W_=[.16,.085,.04],W2_=[.21,.11,.05],M_=[.045,.045,.05];
+const stock=(p,c,w=.018)=>({g:prof(p,-w,w),c}), tube=(r0,r1,z0,z1,y=.03,x=0,s=8)=>({g:cyZ(r0,r1,z0,z1,x,y,s),c:M_});
+const GUNS={
+ kar:{f:-.34,l:.9,g:merge([stock([[.3,-.1],[.31,.01],[.05,.018],[0,.012],[-.06,.03],[-.58,.032],[-.58,.008],[-.2,-.012],[-.05,-.022],[.03,-.035]],W_),tube(.012,.009,.02,-.76,.036),tube(.014,.014,.12,-.1,.04),{g:cyX(.006,0,.055,.04,.06,6),c:M_},{g:bx(-.004,.004,.045,.075,-.74,-.73),c:M_},{g:bx(-.014,.014,-.045,-.012,-.1,-.03),c:M_}])},
+ mosin:{f:-.36,l:1.25,g:merge([stock([[.33,-.1],[.34,0],[.06,.018],[0,.012],[-.06,.03],[-.66,.032],[-.66,.008],[-.2,-.012],[-.05,-.022],[.03,-.035]],W2_),tube(.012,.009,.02,-.84,.036),{g:bx(-.013,.013,-.07,-.015,-.12,-.04),c:M_},{g:cyX(.006,0,.06,.04,.03,6),c:M_},tube(.004,.002,-.82,-1.25,.03,.018,4)])},
+ mp:{f:-.19,l:.55,g:merge([tube(.018,.018,.13,-.2,.03),tube(.011,.01,-.2,-.44,.03),{g:bx(-.014,.014,-.21,-.0,-.215,-.175),c:M_},stock([[.03,-.1],[.05,-.1],[.02,.02],[-.02,.02]],[.03,.025,.02],.014),{g:bx(-.016,.016,-.012,.014,-.24,.1),c:[.03,.025,.02]},{g:bx(-.018,-.01,-.03,-.015,.05,.36),c:M_},{g:bx(.01,.018,-.03,-.015,.05,.36),c:M_},{g:bx(-.02,.02,-.1,.01,.35,.365),c:M_}])},
+ mg:{f:-.2,l:1,g:merge([{g:bx(-.022,.022,-.01,.06,-.3,.1),c:M_},tube(.021,.021,-.3,-.78,.035),tube(.011,.011,-.78,-.9,.035),tube(.019,.016,-.88,-.95,.035),stock([[.34,-.09],[.35,.04],[.1,.05],[.1,0]],[.05,.03,.02],.02),stock([[.05,-.1],[.07,-.1],[.03,0],[0,0]],LEA,.014),{g:cyX(.06,-.03,.03,-.03,-.2,12),c:[.07,.085,.06]},{g:bx(.05,.06,-.24,.02,-.74,-.72),c:M_},{g:bx(-.06,-.05,-.24,.02,-.74,-.72),c:M_}])},
+ pps:{f:-.25,l:.6,g:merge([stock([[.31,-.1],[.32,0],[.06,.02],[-.24,.02],[-.24,-.012],[-.04,-.02],[.03,-.04]],W2_,.02),tube(.021,.021,.06,-.26,.034),tube(.023,.023,-.26,-.52,.034),{g:cyZ(.074,.074,-.2,-.14,0,-.05,18),c:M_},tube(.01,.01,-.52,-.56,.034)])},
+ dp:{f:-.22,l:1,g:merge([tube(.02,.02,.1,-.3,.03),tube(.017,.017,-.3,-.74,.03),tube(.01,.016,-.74,-.9,.03),{g:cyY(.13,.135,.062,.095,0,-.12,24),c:M_},stock([[.34,-.1],[.35,.02],[.08,.03],[.04,-.02]],W2_,.02),{g:bx(.05,.06,-.24,.02,-.72,-.7),c:M_},{g:bx(-.06,-.05,-.24,.02,-.72,-.7),c:M_}])},
+ ptrd:{f:-.3,l:1.75,g:merge([tube(.022,.022,.14,-.1,.03),tube(.016,.012,-.1,-1.5,.03),{g:bx(-.03,.03,0,.06,-1.58,-1.48),c:M_},stock([[.05,-.1],[.07,-.1],[.03,0],[0,0]],W_,.014),{g:bx(-.03,.03,-.05,.07,.3,.34),c:LEA},tube(.012,.012,.3,.1,.02),{g:bx(.06,.07,-.24,.02,-.8,-.78),c:M_},{g:bx(-.07,-.06,-.24,.02,-.8,-.78),c:M_}])}};
+const ARM={rifle:['kar','mosin'],smg:['mp','pps'],lmg:['mg','dp'],ptrd:['ptrd','ptrd']};
+const PBOX={torso:[-.27,-.22,-.24,.27,.58,.3],head:[-.17,-.09,-.19,.17,.33,.2],uarm:[-.09,-.36,-.09,.09,.1,.09],farm:[-.08,-.37,-.09,.08,.08,.08],thigh:[-.13,-.52,-.13,.13,.13,.13],shin:[-.1,-.52,-.2,.1,.09,.12]},PF={torso:torsoF,head:headF,uarm:uarmF,farm:farmF,thigh:thighF,shin:shinF};
+const MEN=[0,1].map(s=>{const o={};for(const k in PF){const c=k==='torso'||k==='head'?1:2,r=k==='torso'?[.0215,.038]:k==='head'?[.011,.02]:[.0185,.031];o[k]=r.map((h,l)=>inst(sculpt(PF[k](s),PBOX[k],isTouch&&!l?h*1.4:h),menM,(l?110:14)*c))}return o});
+for(const k in GUNS){GUNS[k].m=inst(GUNS[k].g,gunM,110)}
+const capHead=sculpt(headF(0,1),[-.17,-.09,-.2,.17,.33,.2],.011);
+
+/* ---------- posing ---------- */
+const eA=new T3.Euler(0,0,0,"YXZ"),vA=V(),vB=V(),vC=V();
+const LU=.28,LF=.312,LT=.44,LS=.43,YQ=new T3.Quaternion(),TQ=new T3.Quaternion(),WQ=new T3.Quaternion(),UQ=new T3.Quaternion(),HQ=new T3.Quaternion(),
+ b0=V(),bP=V(),bA=V(),bB=V(),bM=V(),bD=V(),bH=V(),bX=V(),bY=V(),bZ=V(),bW=V(),bE=V(),MM=new T3.Matrix4(),tcl=new T3.Color(),UNIT=V(1,1,1);
+function bone(m,i,a,b,fw){bY.subVectors(a,b).normalize();bZ.copy(fw).addScaledVector(bY,-bY.dot(fw)).negate();if(bZ.lengthSq()<1e-6)bZ.set(0,0,1);bZ.normalize();bX.crossVectors(bY,bZ);MM.makeBasis(bX,bY,bZ).setPosition(a);m.setMatrixAt(i,MM)}
+function limb(mA,mB,i,a,b,L1,L2,hint){bD.subVectors(b,a);let l=bD.length();bD.divideScalar(l||1);l=clamp(l,.12,L1+L2-.004);const x=(L1*L1-L2*L2+l*l)/(2*l),h=sqrt(max(0,L1*L1-x*x));bH.copy(hint).addScaledVector(bD,-bD.dot(hint)).normalize();bM.copy(a).addScaledVector(bD,x).addScaledVector(bH,h);bE.copy(a).addScaledVector(bD,l);bone(mA,i,a,bM,bH);bone(mB,i,bM,bE,bH)}
+function syncSoldiers(L){const n=[[0,0],[0,0]],gn={};for(const k in GUNS)gn[k]=0;const cp=cam.position,fx=-cam.matrixWorld.elements[8],fz=-cam.matrixWorld.elements[10];
+ for(const s of L){if(s.hide)continue;const ex=s.x-cp.x,ez=s.z-cp.z,d=hypot(ex,ez);if(d>34&&ex*fx+ez*fz<0)continue;if(d>900)continue;let l=d<(isTouch?8:14)*(55/cam.fov)?0:1;const K=MEN[s.side],c=n[s.side];if(!l&&c[0]>=14)l=1;if(c[l]>=(l?110:14))continue;const i=c[l]++;
+  const pr=s.pr,kn=s.kn*(1-pr),st=1-pr-kn,run=s.run*st,ph=s.ph,dd=s.dead?min(1,s.dead):0,bk=s.back&&dd?1:0,am=(s.aim||0)*(1-dd);YQ.setFromAxisAngle(AX.set(0,1,0),-s.yaw);
+  const bob=abs(sin(ph))*.045*run,hipY=(.9-.05*run+bob)*st+.5*kn+(bk?.12:.14)*pr,hipZ=.02*kn+.25*pr*(bk?-.2:1),lean=(-.05-.27*run-.07*am)*st-.12*kn+(bk?1.5:-1.4)*pr;
+  const at=(v,x,y,z)=>v.set(x,y,z).applyQuaternion(YQ).add(b0);b0.set(s.x,s.y,s.z);at(bP,0,hipY,hipZ);eA.set(lean,sin(ph)*.13*run-.25*am*(1-pr)+(dd?s.roll*.6:0),(dd?s.roll*.5:0)+sin(ph)*.03*run,'YXZ');UQ.setFromEuler(eA);TQ.copy(YQ).multiply(UQ);
+  MM.compose(bP,TQ,UNIT);K.torso[l].setMatrixAt(i,MM);tcl.setScalar(s.tn||(s.tn=rnd(.78,1.2)));K.torso[l].setColorAt(i,tcl);
+  const T=(v,x,y,z)=>v.set(x,y,z).applyQuaternion(TQ).add(bP);T(bA,0,.436,-.006);eA.set((dd?lean*.9:(s.ap||0)*.7+(pr>.5?.12:0)-.05*run),-s.yaw+(dd?s.roll:-.06*am),am*-.12,'YXZ');HQ.setFromEuler(eA);if(dd)HQ.copy(TQ);MM.compose(bA,HQ,UNIT);K.head[l].setMatrixAt(i,MM);
+  // legs
+  for(const q of[-1,1]){const j=i*2+(q>0?1:0),f=ph+(q>0?PI:0),sx=q*.1,zR=-cos(f)*.4*run+(q<0?-.13:.1)*(1-run),yR=.075+max(0,sin(f))*.3*run;let x=sx*st+(q<0?-.13:.13)*kn+(bk?q*.2:q<0?-.22:.3)*pr,y=yR*st+(q<0?.075:.09)*kn+.07*pr,z=zR*st+(q<0?-.38:.42)*kn+(bk?-.9+.12*q:1.08-.1*(q>0?1:0))*pr;T(bA,q*.088,-.05,0);at(bB,x,y,z);bW.set(q*(.12+.7*pr),pr>.5&&bk?.8:-.1,-1+.7*pr).applyQuaternion(YQ);limb(K.thigh[l],K.shin[l],j,bA,bB,LT,LS,bW);K.thigh[l].setColorAt(j,tcl)}
+  // weapon, then hands on the weapon
+  const G=GUNS[s.gk||(s.gk=ARM[s.arm][s.side])];const low=.5+.5*run;if(dd){at(bW,.42+s.roll,.06,-.35);eA.set(0,-s.yaw+s.roll*3+.6,1.4,'YXZ');WQ.setFromEuler(eA)}else{T(bB,.17,.43,0);eA.set((s.ap||0),-s.yaw,0,'YXZ');WQ.setFromEuler(eA);bD.set(0,0,-1).applyQuaternion(WQ);bB.addScaledVector(bD,.27);bB.y+=.035;bX.set(-.045,0,0).applyQuaternion(YQ);bB.add(bX);eA.set(.55*low,.78,.35,'YXZ');HQ.setFromEuler(eA);HQ.premultiply(TQ);T(bW,.13,.2-.04*(1-run),-.19);bW.lerp(bB,am);HQ.slerp(WQ,am);WQ.copy(HQ)}
+  if(gn[s.gk]<110){MM.compose(bW,WQ,UNIT);G.m.setMatrixAt(gn[s.gk]++,MM)}
+  for(const q of[-1,1]){const j=i*2+(q>0?1:0);T(bA,q*.17,.43,0);if(dd)T(bB,q*(.42+.1*s.roll),.25+q*s.roll,bk?-.04:.02);else bB.set(0,q>0?-.055:-.03,q>0?.03:G.f).applyQuaternion(WQ).add(bW);bH.set(q*.55,-1,.25).applyQuaternion(TQ);const h=bE.copy(bH).clone();limb(K.uarm[l],K.farm[l],j,bA,bB,LU,LF,h);K.uarm[l].setColorAt(j,tcl);K.farm[l].setColorAt(j,tcl)}}
+ MEN.forEach((K,s)=>{for(const k in K)K[k].forEach((m,l)=>{m.count=n[s][l]*(k==='torso'||k==='head'?1:2);m.instanceMatrix.needsUpdate=true;if(m.instanceColor)m.instanceColor.needsUpdate=true})});for(const k in GUNS){GUNS[k].m.count=gn[k];GUNS[k].m.instanceMatrix.needsUpdate=true}}
