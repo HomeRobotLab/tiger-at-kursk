@@ -1,12 +1,12 @@
 # Tiger at Kursk
 
-A first-person 3D tank game set in the summer of 1943. You command Tiger 331, lead a platoon of tanks and squads of infantry, and capture district flags in a city whose buildings burn, break and collapse. Open-country missions are included too.
+A first-person 3D tank game set in the summer of 1943. You command Tiger 331, lead a platoon of tanks and squads of infantry, and capture district flags in a city whose buildings burn, break and collapse. Open-country missions, with the same orders and flags, are included too.
 
 ## Play
 
 Download the repository (**Code > Download ZIP**), unzip it and open `index.html` in a desktop browser. You need an internet connection, because the page loads three.js and its fonts from the web.
 
-## Orders (city battles)
+## Orders
 
 | Key | Order |
 |---|---|
@@ -36,11 +36,13 @@ Download the repository (**Code > Download ZIP**), unzip it and open `index.html
 | File | Contents |
 |---|---|
 | `index.html` | Page, menus and styles |
+| `sound.js` | All sounds, made in code |
 | `world.js` | Terrain, sky, lighting, particles |
 | `models.js` | Tanks and guns |
 | `men.js` | Soldiers |
 | `city.js` | City, damage, fire, path finding |
 | `command.js` | City battles, orders, flags, command map |
-| `game.js` | Rules, gunnery, missions, sound, controls |
+| `infantry.js` | How soldiers think and move, open-country orders and flags |
+| `game.js` | Rules, gunnery, missions, controls |
 
 The battles are invented, set in a real offensive that Germany lost.

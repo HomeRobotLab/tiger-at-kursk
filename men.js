@@ -54,7 +54,7 @@ function limb(mA,mB,i,a,b,L1,L2,hint){bD.subVectors(b,a);let l=bD.length();bD.di
 function syncSoldiers(L){const n=[[0,0],[0,0]],gn={};for(const k in GUNS)gn[k]=0;const cp=cam.position,fx=-cam.matrixWorld.elements[8],fz=-cam.matrixWorld.elements[10];
  for(const s of L){if(s.hide)continue;const ex=s.x-cp.x,ez=s.z-cp.z,d=hypot(ex,ez);if(d>34&&ex*fx+ez*fz<0)continue;if(d>900)continue;let l=d<(isTouch?8:14)*(55/cam.fov)?0:1;const K=MEN[s.side],c=n[s.side];if(!l&&c[0]>=14)l=1;if(c[l]>=(l?110:14))continue;const i=c[l]++;
   const pr=s.pr,kn=s.kn*(1-pr),st=1-pr-kn,run=s.run*st,ph=s.ph,dd=s.dead?min(1,s.dead):0,bk=s.back&&dd?1:0,am=(s.aim||0)*(1-dd);YQ.setFromAxisAngle(AX.set(0,1,0),-s.yaw);
-  const bob=abs(sin(ph))*.045*run,hipY=(.9-.05*run+bob)*st+.5*kn+(bk?.12:.14)*pr,hipZ=.02*kn+.25*pr*(bk?-.2:1),lean=(-.05-.27*run-.07*am)*st-.12*kn+(bk?1.5:-1.4)*pr;
+  const bob=abs(sin(ph))*.045*run,hipY=(.9-.05*run+bob)*st+.5*kn+(bk?.12:.14)*pr,hipZ=.02*kn+.25*pr*(bk?-.2:1),lean=(-.05-.27*run-.07*am-.34*(s.fl||0)*(s.sup>0?1:.5))*st-.12*kn+(bk?1.5:-1.4)*pr;
   const at=(v,x,y,z)=>v.set(x,y,z).applyQuaternion(YQ).add(b0);b0.set(s.x,s.y,s.z);at(bP,0,hipY,hipZ);eA.set(lean,sin(ph)*.13*run-.25*am*(1-pr)+(dd?s.roll*.6:0),(dd?s.roll*.5:0)+sin(ph)*.03*run,'YXZ');UQ.setFromEuler(eA);TQ.copy(YQ).multiply(UQ);
   MM.compose(bP,TQ,UNIT);K.torso[l].setMatrixAt(i,MM);tcl.setScalar(s.tn||(s.tn=rnd(.78,1.2)));K.torso[l].setColorAt(i,tcl);
   const T=(v,x,y,z)=>v.set(x,y,z).applyQuaternion(TQ).add(bP);T(bA,0,.436,-.006);eA.set((dd?lean*.9:(s.ap||0)*.7+(pr>.5?.12:0)-.05*run),-s.yaw+(dd?s.roll:-.06*am),am*-.12,'YXZ');HQ.setFromEuler(eA);if(dd)HQ.copy(TQ);MM.compose(bA,HQ,UNIT);K.head[l].setMatrixAt(i,MM);
